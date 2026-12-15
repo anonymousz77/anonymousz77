@@ -1,0 +1,8 @@
+pytest
+defusedxml
+pillow
+numpy
+opencv-python-headless<5
+rembg[cpu]
+playwright
+markdown

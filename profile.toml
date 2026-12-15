@@ -1,0 +1,41 @@
+# Everything personal on the profile lives here. Edit this file, not the SVGs.
+# The daily Action reads it, fetches fresh GitHub numbers, and redraws the card.
+
+[identity]
+name = "Lakshya Jain"
+username = "anonymousz77"
+prompt = "lakshya@jain"          # the "user@host" title on the terminal card
+bio = "I build developer tools and study machine learning, from on-device secret scanning to reinforcement learning."
+
+[card]
+os = "Windows 11"
+host = "India"
+kernel = "Developer tools × Machine learning"
+ide = "VS Code"
+languages_programming = "Python, TypeScript, JS, Java, Rust"
+languages_computer = "Solidity, HTML, CSS, JSON, YAML"
+languages_real = "English, Hindi, French"
+hobbies_tech = "Shipping dev tools, Local LLMs"
+hobbies_learning = "RL papers, Hackathons"
+
+[contact]
+email = "lakshyaj143@gmail.com"
+linkedin = "lakshyajain07"
+linkedin_url = "https://www.linkedin.com/in/lakshyajain07/"
+
+[stats]
+# Commits that change more than this many lines (datasets, lock files,
+# generated code) count as commits but not as lines of code.
+loc_commit_cap = 5000
+# Stats to leave off the card, any of: "repos", "stars", "commits", "followers".
+hide = []
+
+# Sample numbers used only for previews (python scripts/update_card.py --sample).
+# The real card always uses live numbers from GitHub.
+sample_repos = 15
+sample_contributed = 17
+sample_stars = 24
+sample_commits = 1284
+sample_followers = 38
+sample_loc_add = 186420
+sample_loc_del = 41873

@@ -1,0 +1,8 @@
+.venv/
+private/
+__pycache__/
+.pytest_cache/
+preview/out/
+.impeccable/review/
+.impeccable/
+PRODUCT.md
