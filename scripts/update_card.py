@@ -136,7 +136,7 @@ class GitHub:
                   user(login:$login){ repositories(first:100, after:$cursor,
                       ownerAffiliations:$aff){
                     totalCount
-                    nodes{ nameWithOwner isFork stargazerCount
+                    nodes{ nameWithOwner isFork isPrivate stargazerCount
                            owner{ login }
                            defaultBranchRef{ target{ oid } } }
                     pageInfo{ hasNextPage endCursor } } } }""",
@@ -198,18 +198,22 @@ def live_stats(login: str, cap: int) -> Stats:
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     if cache.pop("_cap", None) != cap:
         cache = {}  # the cap changed: recount everything
-    fresh = {}
+    fresh, counted = {}, []
     for repo in everything:
         ref = repo["defaultBranchRef"]
         oid = ref["target"]["oid"] if ref else None
-        # Hashed so the public cache never reveals private repository names.
         key = hashlib.sha256(repo["nameWithOwner"].encode()).hexdigest()[:24]
         hit = cache.get(key)
         if hit and hit["oid"] == oid:
-            fresh[key] = hit  # unchanged since last run: reuse
-            continue
-        c, a, d = gh.my_commits(repo["nameWithOwner"], user["id"], cap) if oid else (0, 0, 0)
-        fresh[key] = {"oid": oid, "commits": c, "add": a, "del": d}
+            entry = hit  # unchanged since last run: reuse
+        else:
+            c, a, d = gh.my_commits(repo["nameWithOwner"], user["id"], cap) if oid else (0, 0, 0)
+            entry = {"oid": oid, "commits": c, "add": a, "del": d}
+        counted.append(entry)
+        # The cache is committed to a public repo: private repositories are
+        # recounted every run instead of being written to it in any form.
+        if not repo["isPrivate"]:
+            fresh[key] = entry
     CACHE.parent.mkdir(exist_ok=True)
     CACHE.write_text(json.dumps({"_cap": cap, **fresh}, indent=1, sort_keys=True) + "\n")
     print(f"GitHub API calls: {gh.calls}")
@@ -219,10 +223,10 @@ def live_stats(login: str, cap: int) -> Stats:
         repos=len(owned),
         contributed=len(everything),
         stars=sum(r["stargazerCount"] for r in owned if not r["isFork"]),
-        commits=sum(v["commits"] for v in fresh.values()),
+        commits=sum(v["commits"] for v in counted),
         followers=user["followers"]["totalCount"],
-        loc_add=sum(v["add"] for v in fresh.values()),
-        loc_del=sum(v["del"] for v in fresh.values()),
+        loc_add=sum(v["add"] for v in counted),
+        loc_del=sum(v["del"] for v in counted),
     )
 
 

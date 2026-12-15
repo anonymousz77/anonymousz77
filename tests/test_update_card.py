@@ -131,16 +131,16 @@ class FakeGitHub:
 
     def repos(self, aff):
         mine = [
-            {"nameWithOwner": "me/public", "isFork": False, "stargazerCount": 5,
+            {"nameWithOwner": "me/public", "isFork": False, "isPrivate": False, "stargazerCount": 5,
              "defaultBranchRef": {"target": {"oid": "a1"}}},
-            {"nameWithOwner": "me/secret-plan", "isFork": False, "stargazerCount": 0,
+            {"nameWithOwner": "me/secret-plan", "isFork": False, "isPrivate": True, "stargazerCount": 0,
              "defaultBranchRef": {"target": {"oid": "b1"}}},
-            {"nameWithOwner": "me/fork", "isFork": True, "stargazerCount": 100,
+            {"nameWithOwner": "me/fork", "isFork": True, "isPrivate": False, "stargazerCount": 100,
              "defaultBranchRef": None},
         ]
         if aff == ["OWNER"]:
             return mine
-        return mine + [{"nameWithOwner": "org/shared", "isFork": False, "stargazerCount": 9,
+        return mine + [{"nameWithOwner": "org/shared", "isFork": False, "isPrivate": False, "stargazerCount": 9,
                         "defaultBranchRef": {"target": {"oid": "c1"}}}]
 
     def my_commits(self, name, author_id, cap):
@@ -161,11 +161,13 @@ def test_live_stats_counts_and_cache(tmp_path, monkeypatch):
 
     cache_text = (tmp_path / "stats.json").read_text()
     assert "secret-plan" not in cache_text  # private repo names never stored
+    secret_key = uc.hashlib.sha256(b"me/secret-plan").hexdigest()[:24]
+    assert secret_key not in cache_text and '"b1"' not in cache_text  # nor its hash or commit id
     assert json.loads(cache_text)["_cap"] == 5000
 
     FakeGitHub.calls_for = []
     uc.live_stats("me", cap=5000)
-    assert FakeGitHub.calls_for == []  # nothing changed: all from cache
+    assert FakeGitHub.calls_for == ["me/secret-plan"]  # public repos from cache; private recounted
 
     FakeGitHub.calls_for = []
     uc.live_stats("me", cap=2000)
